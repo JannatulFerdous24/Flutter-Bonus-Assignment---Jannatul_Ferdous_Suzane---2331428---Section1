@@ -1,8 +1,6 @@
-import 'dart:ffi';
-
-import 'package:aut_cse464_class_project/provider/student_management_provider.dart';
 import 'package:aut_cse464_class_project/screens/add_students_page.dart';
 import 'package:aut_cse464_class_project/screens/counter_page.dart';
+import 'package:aut_cse464_class_project/screens/firebase_student_list_page.dart';
 import 'package:aut_cse464_class_project/screens/student_list_page.dart';
 import 'package:aut_cse464_class_project/utils/constant.dart';
 import 'package:aut_cse464_class_project/widgets/custom_drawer.dart';
@@ -37,6 +35,12 @@ class _MainAppHomeState extends State<MainAppHome> {
     Navigator.of(
       context,
     ).push(MaterialPageRoute(builder: (context) => AddStudentsPage()));
+  }
+
+  void goToFirebaseStudentListPage() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => FirebaseStudentListPage()));
   }
 
   @override
@@ -160,9 +164,23 @@ class _MainAppHomeState extends State<MainAppHome> {
               ),
             ],
           ),
+
+          SizedBox(height: 10),
+          ElevatedButton(
+            onPressed: () {
+              goToFirebaseStudentListPage();
+            },
+            style: ElevatedButton.styleFrom(
+              foregroundColor: Colors.white,
+              backgroundColor: Colors.deepOrange,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text("FIREBASE STUDENT LIST"),
+          ),
         ],
       ),
     );
-    ;
   }
 }

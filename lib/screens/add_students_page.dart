@@ -19,7 +19,10 @@ class _AddStudentsPageState extends State<AddStudentsPage> {
   final TextEditingController idController = TextEditingController();
   final TextEditingController cgpaController = TextEditingController();
   final TextEditingController disController = TextEditingController();
-  
+
+  // True while the Firebase save is running; disables the Save button.
+  bool isSaving = false;
+
   
   
   @override
@@ -39,17 +42,32 @@ class _AddStudentsPageState extends State<AddStudentsPage> {
             foregroundColor: Colors.white,
             backgroundColor: Colors.pink,
           ),
-          onPressed: (){
-            
+          onPressed: isSaving ? null : () async {
+
             if(formKey.currentState!.validate()){
               StudentModel studentModel = StudentModel(
-              id: int.tryParse(idController.text) ?? 0000, 
-              name: nameController.text, 
-              department: disController.text, 
+              id: int.tryParse(idController.text) ?? 0000,
+              name: nameController.text,
+              department: disController.text,
               cgpa: double.tryParse(cgpaController.text) ?? 0.0
               );
 
               final studentManagementProvider = Provider.of<StudentManagementProvider>(context,listen: false);
+
+              // Save to Firebase first. If it fails, stay on the page so the user can try again.
+              setState(() => isSaving = true);
+              try {
+                await studentManagementProvider.addStudentToFirebase(student: studentModel);
+              } catch (e) {
+                if (!context.mounted) return;
+                setState(() => isSaving = false);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text("Could not save to Firebase: $e"))
+                );
+                return;
+              }
+              if (!context.mounted) return;
+
               studentManagementProvider.addStudent(student: studentModel);
 
               nameController.clear();
@@ -70,7 +88,7 @@ class _AddStudentsPageState extends State<AddStudentsPage> {
 
 
 
-          }, child: Text("Save Student")
+          }, child: Text(isSaving ? "Saving..." : "Save Student")
           ),
       ),
 
